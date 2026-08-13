@@ -26,8 +26,8 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "שגיאת שרת" });
 });
 
-if (!process.env.ANTHROPIC_API_KEY) {
-  console.warn("⚠️  ANTHROPIC_API_KEY לא מוגדר — קריאות ל-Claude ייכשלו. ראה .env.example");
+if (!process.env.GEMINI_API_KEY) {
+  console.warn("⚠️  GEMINI_API_KEY לא מוגדר — קריאות ל-Gemini ייכשלו. ראה .env.example");
 }
 
 app.listen(PORT, () => {

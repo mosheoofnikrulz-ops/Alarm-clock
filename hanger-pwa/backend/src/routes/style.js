@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { askClaude } from "../anthropicClient.js";
+import { askGemini } from "../geminiClient.js";
 import { extractJSON } from "../utils/extractJSON.js";
 import { lookPrompt, fitCheckPrompt } from "../prompts.js";
 
@@ -18,13 +18,13 @@ router.post("/", async (req, res) => {
       if (!Array.isArray(wardrobe) || !weather || !occasion) {
         return res.status(400).json({ error: "חסרים פרטים לבניית לוק (wardrobe, weather, occasion)" });
       }
-      raw = await askClaude({ text: lookPrompt(wardrobe, weather, occasion) });
+      raw = await askGemini({ text: lookPrompt(wardrobe, weather, occasion) });
     } else if (mode === "fit") {
       const { shopItem, wardrobe, shopSize } = req.body;
       if (!shopItem || !Array.isArray(wardrobe)) {
         return res.status(400).json({ error: "חסרים פרטים לבדיקת התאמה (shopItem, wardrobe)" });
       }
-      raw = await askClaude({ text: fitCheckPrompt(shopItem, wardrobe, shopSize) });
+      raw = await askGemini({ text: fitCheckPrompt(shopItem, wardrobe, shopSize) });
     } else {
       return res.status(400).json({ error: "mode לא תקין — נדרש 'look' או 'fit'" });
     }

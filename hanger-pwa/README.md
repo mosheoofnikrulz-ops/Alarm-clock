@@ -1,28 +1,31 @@
 # HANGER — הארון הדיגיטלי החכם
 
-אפליקציית PWA (React + Vite) עם backend קטן (Node + Express) שמפריד בין הלקוח לבין מפתח ה-API של Anthropic.
+אפליקציית PWA (React + Vite) עם backend קטן (Node + Express) שמפריד בין הלקוח לבין מפתח ה-API.
 
 ```
 hanger-pwa/
   frontend/   # React + Vite + Tailwind, מותקן כ-PWA
-  backend/    # Express, מחזיק את מפתח ה-API ופונה ל-Claude בשם הלקוח
+  backend/    # Express, מחזיק את מפתח ה-API ופונה ל-Gemini בשם הלקוח
 ```
 
 ## איך זה עובד
 
-- **frontend** לא נוגע יותר ב-API של Anthropic ישירות. הוא שולח בקשות ל-backend שלנו (`/api/analyze`, `/api/style`), ומקבל בחזרה JSON מוכן.
-- **backend** מחזיק את `ANTHROPIC_API_KEY` כמשתנה סביבה בצד השרת בלבד, קורא ל-Claude, ומחזיר תוצאה נקייה. המפתח **אף פעם** לא מגיע לדפדפן.
+- **frontend** לא נוגע ב-API של Gemini ישירות. הוא שולח בקשות ל-backend שלנו (`/api/analyze`, `/api/style`), ומקבל בחזרה JSON מוכן.
+- **backend** מחזיק את `GEMINI_API_KEY` כמשתנה סביבה בצד השרת בלבד, קורא ל-**Google Gemini** (מודל `gemini-2.5-flash`, שתומך גם בתמונות), ומחזיר תוצאה נקייה. המפתח **אף פעם** לא מגיע לדפדפן.
+- **למה Gemini ולא Claude?** ל-Google AI Studio יש טייר חינמי אמיתי (בלי כרטיס אשראי) עם מגבלת קצב שימוש, מה שמתאים לפרויקט אישי כמו זה בלי לשלם. אם בעתיד תרצה לעבור בחזרה ל-Claude של Anthropic — צריך רק להחליף את `backend/src/geminiClient.js` בקריאה מקבילה ל-Anthropic SDK; שאר האפליקציה לא תשתנה.
 - **הארון עצמו** נשמר ב-`localStorage` של הדפדפן (במקום `window.storage` שעבד רק בתצוגה המקדימה של קלוד) — כך שהוא נשמר גם באפליקציה עצמאית, אבל רק במכשיר/דפדפן הספציפי שבו משתמשים (אין סנכרון בין מכשירים בשלב הזה).
 
 ---
 
-## שלב 1: השגת מפתח API מ-Anthropic
+## שלב 1: השגת מפתח API חינמי מ-Google Gemini
 
-1. היכנס ל-[console.anthropic.com](https://console.anthropic.com) והתחבר/הירשם.
-2. בתפריט הצד לחץ על **API Keys**.
-3. לחץ **Create Key**, תן לו שם (למשל `hanger-backend`) וצור אותו.
-4. העתק את המפתח (הוא מוצג פעם אחת בלבד) — הוא נראה כך: `sk-ant-api03-...`.
-5. ודא שיש אמצעי תשלום מוגדר בחשבון (Billing) — קריאות API הן בתשלום לפי שימוש (יש גם קרדיט חינמי בהתחלה לחשבונות חדשים).
+1. היכנס ל-[aistudio.google.com/apikey](https://aistudio.google.com/apikey) עם חשבון Google (אין צורך בחשבון נפרד — כל Gmail עובד).
+2. לחץ **Create API key** (או **Get API key**).
+3. בחר פרויקט Google Cloud קיים, או תן ל-Google ליצור אחד אוטומטית עבורך.
+4. המפתח ייווצר מיד ומוצג על המסך — הוא נראה כך: `AIzaSy...`. העתק אותו.
+5. **אין צורך בכרטיס אשראי** בשביל הטייר החינמי. יש מגבלת קצב שימוש (כמות בקשות לדקה/ליום) שמתעדכנת מדי פעם — לשימוש אישי באפליקציה כמו HANGER זה יותר ממספיק.
+
+**חשוב לדעת על הטייר החינמי:** Google עשויה להשתמש בנתונים שנשלחים דרך המפתח החינמי (כולל תמונות) לשיפור המוצרים שלה, בניגוד למפתח בתשלום. אם זה משנה לך (למשל בגלל תמונות אישיות של בגדים), שווה לקרוא את מדיניות הפרטיות העדכנית ב-Google AI Studio לפני שממשיכים.
 
 **חשוב:** לעולם אל תשים את המפתח הזה בקוד הפרונטאנד, ואל תעלה אותו ל-git. הוא שייך אך ורק ל-`backend/.env`.
 
@@ -38,7 +41,7 @@ hanger-pwa/
 cd hanger-pwa/backend
 cp .env.example .env
 # ערוך את .env והדבק את המפתח:
-# ANTHROPIC_API_KEY=sk-ant-...
+# GEMINI_API_KEY=AIza...
 
 npm install
 npm run dev
@@ -102,7 +105,7 @@ npm run preview
    - **Start Command:** `npm start`
    - **Instance Type:** Free
 4. תחת **Environment** הוסף משתני סביבה:
-   - `ANTHROPIC_API_KEY` = המפתח מ-console.anthropic.com
+   - `GEMINI_API_KEY` = המפתח מ-aistudio.google.com/apikey
    - `CORS_ORIGIN` = כתובת ה-frontend שתקבל בשלב 4ב (אפשר להשלים אחרי — ר' הערה למטה)
 5. Deploy. תקבל כתובת כמו `https://hanger-backend.onrender.com`. ודא ש-`/health` עונה.
 
@@ -142,6 +145,8 @@ npm run preview
 |---|---|
 | "לא הצלחתי להתחבר לשרת" בפרונט | `VITE_API_BASE_URL` שגוי, או ה-backend לא רץ/עדיין "מתעורר" |
 | שגיאת CORS בקונסולת הדפדפן | `CORS_ORIGIN` בבק-אנד לא תואם את כתובת הפרונט המדויקת |
-| "ANTHROPIC_API_KEY לא מוגדר בשרת" | שכחת להגדיר את משתנה הסביבה בפלטפורמת הפריסה, או ב-`.env` מקומי |
+| "GEMINI_API_KEY לא מוגדר בשרת" | שכחת להגדיר את משתנה הסביבה בפלטפורמת הפריסה, או ב-`.env` מקומי |
+| "הבקשה נחסמה על ידי מנגנון הבטיחות" | Gemini חסם את הבקשה (סינון בטיחות); נסה תמונה/טקסט אחרים |
+| שגיאת "quota" / "rate limit" מה-Gemini | חרגת ממגבלת הטייר החינמי (בקשות לדקה/ליום) — המתן קצת ונסה שוב, או בדוק את המגבלות העדכניות ב-Google AI Studio |
 | "הוסף למסך הבית" לא מופיע ב-iPhone | האתר לא רץ תחת HTTPS (חובה ל-iOS; `localhost` בפיתוח כן מותר) |
 | הארון מתאפס בין מכשירים | צפוי — האחסון הוא `localStorage` מקומי לדפדפן, בלי סנכרון ענן |

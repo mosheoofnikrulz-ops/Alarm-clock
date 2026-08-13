@@ -1,5 +1,5 @@
-// All calls to Claude now go through our own backend (see ../../backend).
-// The frontend never sees an Anthropic API key.
+// All calls to the AI model go through our own backend (see ../../backend).
+// The frontend never sees the Gemini API key.
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001";
 

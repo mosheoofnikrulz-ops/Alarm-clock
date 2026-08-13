@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { askClaude } from "../anthropicClient.js";
+import { askGemini } from "../geminiClient.js";
 import { extractJSON } from "../utils/extractJSON.js";
 import { itemAnalysisPrompt } from "../prompts.js";
 
@@ -14,7 +14,7 @@ router.post("/", async (req, res) => {
   }
 
   try {
-    const raw = await askClaude({ imageBase64, text: itemAnalysisPrompt() });
+    const raw = await askGemini({ imageBase64, text: itemAnalysisPrompt() });
     const parsed = extractJSON(raw);
     if (!parsed) {
       return res.status(502).json({ error: "לא הצלחתי לזהות את הפריט" });
